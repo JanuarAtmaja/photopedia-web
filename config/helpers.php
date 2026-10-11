@@ -23,14 +23,65 @@ function respond_html(string $html, int $status = 200): void
 // ── CORS (untuk API endpoints) ───────────────────────────────
 function set_cors_headers(): void
 {
-    $origin = $_SERVER['HTTP_ORIGIN'] ?? '*';
-    header("Access-Control-Allow-Origin: $origin");
+    $origin = trim((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
+    $configuredOrigins = array_filter(array_merge(
+        [(string) env('APP_URL', '')],
+        explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))
+    ));
+    $normalizeOrigin = static function (string $value): ?string {
+        try {
+            $parts = parse_url(trim($value));
+        } catch (ValueError) {
+            return null;
+        }
+        if (
+            !is_array($parts) ||
+            !isset($parts['scheme'], $parts['host']) ||
+            !in_array(strtolower($parts['scheme']), ['http', 'https'], true) ||
+            isset($parts['user']) ||
+            isset($parts['pass'])
+        ) {
+            return null;
+        }
+
+        $scheme = strtolower($parts['scheme']);
+        $host = strtolower($parts['host']);
+        $port = $parts['port'] ?? null;
+        if (($scheme === 'https' && $port === 443) || ($scheme === 'http' && $port === 80)) {
+            $port = null;
+        }
+
+        return $scheme . '://' . $host . ($port === null ? '' : ':' . $port);
+    };
+
+    $normalizedOrigin = $origin === '' ? null : $normalizeOrigin($origin);
+    $allowed = false;
+    foreach ($configuredOrigins as $configuredOrigin) {
+        if ($normalizedOrigin !== null && $normalizedOrigin === $normalizeOrigin($configuredOrigin)) {
+            $allowed = true;
+            break;
+        }
+    }
+
+    if ($origin !== '' && !$allowed) {
+        respond_json(['error' => 'Origin tidak diizinkan'], 403);
+    }
+
+    header('Vary: Origin');
+    if ($allowed) {
+        header('Access-Control-Allow-Origin: ' . $origin);
+    }
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
+    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With, X-CSRF-Token, X-Admin-Secret');
     if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
         http_response_code(204);
         exit;
     }
+}
+
+function is_valid_uuid(string $value): bool
+{
+    return preg_match('/\A[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\z/i', $value) === 1;
 }
 
 // ── Frame Discovery ──────────────────────────────────────────

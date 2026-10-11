@@ -59,9 +59,9 @@ if (!$supabaseUrl || !$serviceRoleKey) {
 }
 
 $body = get_json_body();
-$submissionId = trim($body['id'] ?? '');
-if (!$submissionId) {
-    respond_json(['error' => 'Parameter id wajib diisi'], 400);
+$submissionId = is_string($body['id'] ?? null) ? trim($body['id']) : '';
+if (!is_valid_uuid($submissionId)) {
+    respond_json(['error' => 'Parameter id harus berupa UUID yang valid'], 400);
 }
 
 $slots = $body['slots'] ?? null;
@@ -124,7 +124,8 @@ function supa(string $method, string $path, ?array $payload = null, array $extra
 }
 
 // ── 1. Ambil data submission ──────────────────────────────────
-$res = supa('GET', "frame_submissions?id=eq.$submissionId&select=*");
+$encodedSubmissionId = rawurlencode($submissionId);
+$res = supa('GET', "frame_submissions?id=eq.$encodedSubmissionId&select=*");
 if (!$res['ok'] || empty($res['body'])) {
     respond_json(['error' => 'Submission tidak ditemukan', 'detail' => $res['raw']], 404);
 }
@@ -207,7 +208,7 @@ if (!$insertRes['ok']) {
 }
 
 // ── 4. Update status submission → approved ───────────────────
-$updateRes = supa('PATCH', "frame_submissions?id=eq.$submissionId", [
+$updateRes = supa('PATCH', "frame_submissions?id=eq.$encodedSubmissionId", [
     'slots'       => $slots,
     'status'      => 'approved',
     'reviewed_at' => date('c'),

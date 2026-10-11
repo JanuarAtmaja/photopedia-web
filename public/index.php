@@ -2,6 +2,13 @@
 // public/index.php — Entry point Photopedia (PHP Native SPA Shell)
 require_once dirname(__DIR__) . '/config/helpers.php';
 
+function render_not_found(): void
+{
+    http_response_code(404);
+    require __DIR__ . '/404.php';
+    exit;
+}
+
 // ── Routing untuk API calls ─────────────────────────────────
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -95,10 +102,12 @@ if ($isAsset || $isRootAsset) {
         readfile($filePath);
         exit;
     } else {
-        http_response_code(404);
-        echo "File not found";
-        exit;
+        render_not_found();
     }
+}
+
+if ($uri !== '/' && $uri !== '/index.php') {
+    render_not_found();
 }
 
 // ── Config untuk JS (dikirim aman, bukan expose secret) ─────
@@ -132,7 +141,7 @@ $jsConfig = json_encode([
   <link rel="manifest" href="/site.webmanifest?v=20261004">
 
   <!-- App Styles -->
-  <link rel="stylesheet" href="/assets/css/style.css?v=54">
+  <link rel="stylesheet" href="/assets/css/style.css?v=55">
 
   <!-- Config untuk JS (hanya anon key, AMAN untuk expose ke client) -->
   <script>
@@ -502,7 +511,7 @@ $jsConfig = json_encode([
           <div class="options-card">
             <h3 class="card-title">Selected Template</h3>
             <div class="template-info-box">
-              <img src="" id="selected-template-thumb" alt="">
+              <img src="" id="selected-template-thumb" alt="" loading="lazy" decoding="async">
               <div style="display:flex;flex-direction:column;justify-content:center;">
                 <strong id="selected-template-name" style="font-size:14px;color:var(--text-main);">Template Name</strong>
                 <span id="selected-template-slots" style="font-size:12px;color:var(--text-muted);">3 photo positions</span>
@@ -632,7 +641,7 @@ $jsConfig = json_encode([
         <!-- Preview -->
         <div>
           <div class="export-preview">
-            <img id="export-preview-img" src="" alt="Hasil foto Photopedia">
+            <img id="export-preview-img" src="" alt="Hasil foto Photopedia" loading="lazy" decoding="async">
           </div>
           <div style="display:flex;gap:12px;margin-top:16px;justify-content:center;flex-wrap:wrap;">
             <button id="back-to-editor" class="btn btn-ghost" aria-label="Kembali ke editor">
@@ -743,7 +752,7 @@ $jsConfig = json_encode([
 <div id="lightbox-modal" class="lightbox-modal" style="display:none;">
   <button class="lightbox-close" aria-label="Tutup preview">&times;</button>
   <div class="lightbox-content">
-    <img id="lightbox-img" src="" alt="Preview">
+    <img id="lightbox-img" src="" alt="Preview" loading="lazy" decoding="async">
   </div>
 </div>
 
@@ -764,7 +773,7 @@ $jsConfig = json_encode([
 <!-- App modules -->
 <script src="/assets/js/camera.js?v=52"></script>
 <script src="/assets/js/editor.js?v=52"></script>
-<script src="/assets/js/app.js?v=56"></script>
+<script src="/assets/js/app.js?v=57"></script>
 
 </body>
 </html>

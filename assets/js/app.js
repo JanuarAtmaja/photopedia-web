@@ -242,7 +242,7 @@ const App = (() => {
       card.dataset.frameId = frame.id;
       card.innerHTML = `
         <div class="frame-thumb">
-          <img src="${frame.url}" alt="${frame.label}" loading="lazy">
+          <img src="${frame.url}" alt="${frame.label}" loading="lazy" decoding="async">
           <div class="frame-check">✓</div>
         </div>
         <div class="frame-info">
@@ -305,7 +305,7 @@ const App = (() => {
         item.style.cssText = 'position:relative;overflow:hidden;';
         item.innerHTML = `
           <div class="gallery-thumb">
-            <img src="${img.url}" alt="Photopedia Gallery Image" loading="lazy">
+            <img src="${img.url}" alt="Photopedia Gallery Image" loading="lazy" decoding="async">
           </div>
           <button class="gallery-delete-btn" title="Sembunyikan foto ini" aria-label="Sembunyikan foto">
             🗑️

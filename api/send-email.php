@@ -11,7 +11,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     respond_json(['error' => 'Method not allowed'], 405);
 }
 
-// Rate limit: max 5 email per menit per IP
+if (empty($_SERVER['HTTP_ORIGIN'])) {
+    respond_json(['error' => 'Request harus berasal dari situs Photopedia'], 403);
+}
+
+// Batasi pengiriman per IP dan per penerima untuk mengurangi penyalahgunaan endpoint publik.
 $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 rate_limit('email_' . $ip, 5, 60);
 
@@ -25,6 +29,7 @@ $name     = trim((string) ($body['name'] ?? 'Pengguna'));
 if (!$to || !is_valid_email($to)) {
     respond_json(['error' => 'Email tidak valid'], 422);
 }
+rate_limit('email_recipient_' . strtolower($to), 3, 3600);
 if (!$photoUrl || filter_var($photoUrl, FILTER_VALIDATE_URL) === false) {
     respond_json(['error' => 'URL foto tidak ditemukan'], 422);
 }

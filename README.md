@@ -191,6 +191,7 @@ Setelah deploy preview berhasil, catat URL preview-nya.
 | `SUPABASE_SERVICE_ROLE_KEY` | `eyJhbGci...` | Production *(jangan di Preview!)* |
 | `SUPABASE_BUCKET` | `photopedia-photos` | Production, Preview |
 | `APP_URL` | `https://photopedia.vercel.app` | Production |
+| `CORS_ALLOWED_ORIGINS` | `https://preview.example.com` *(opsional, pisahkan dengan koma)* | Origin tambahan yang dipercaya |
 | `APP_ENV` | `production` | Production, Preview |
 
 ### Deploy ke Production

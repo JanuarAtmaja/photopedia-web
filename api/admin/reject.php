@@ -46,10 +46,10 @@ $supabaseUrl    = rtrim(env('SUPABASE_URL'), '/');
 $serviceRoleKey = trim(env('SUPABASE_SERVICE_ROLE_KEY'));
 
 $body   = get_json_body();
-$submissionId = trim($body['id'] ?? '');
+$submissionId = is_string($body['id'] ?? null) ? trim($body['id']) : '';
 $reason       = trim($body['reason'] ?? '');
 
-if (!$submissionId) respond_json(['error' => 'Parameter id wajib diisi'], 400);
+if (!is_valid_uuid($submissionId)) respond_json(['error' => 'Parameter id harus berupa UUID yang valid'], 400);
 if (!$reason)       respond_json(['error' => 'Alasan penolakan wajib diisi'], 400);
 
 // ── Helper cURL Supabase ─────────────────────────────────────
@@ -78,7 +78,8 @@ function supa_r(string $method, string $path, ?array $payload = null): array
 }
 
 // ── 1. Ambil submission ───────────────────────────────────────
-$res = supa_r('GET', "frame_submissions?id=eq.$submissionId&select=*");
+$encodedSubmissionId = rawurlencode($submissionId);
+$res = supa_r('GET', "frame_submissions?id=eq.$encodedSubmissionId&select=*");
 if (!$res['ok'] || empty($res['body'])) {
     respond_json(['error' => 'Submission tidak ditemukan'], 404);
 }
@@ -93,7 +94,7 @@ $submitterEmail = $sub['submitter_email'];
 $submitterName  = $sub['submitter_name'] ?? 'Kreator';
 
 // ── 2. Update status → rejected ──────────────────────────────
-$upd = supa_r('PATCH', "frame_submissions?id=eq.$submissionId", [
+$upd = supa_r('PATCH', "frame_submissions?id=eq.$encodedSubmissionId", [
     'status'           => 'rejected',
     'rejection_reason' => $reason,
     'reviewed_at'      => date('c'),
