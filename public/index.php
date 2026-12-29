@@ -228,7 +228,7 @@ $jsConfig = json_encode([
       <div class="landing-hero-stage">
         <h1 class="hero-title">
           Abadikan Momen<br>
-          <span class="hero-chrome-word">Photobooth Y2K</span>
+          <span class="hero-chrome-word">Terbaik Dirimu</span>
         </h1>
 
         <p class="hero-sub">
