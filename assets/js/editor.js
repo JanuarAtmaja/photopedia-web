@@ -265,7 +265,8 @@ const Editor = (() => {
     if (!filtersContainer) return;
     filtersContainer.innerHTML = '';
     FILTERS.forEach(f => {
-      const btn = document.createElement('div');
+      const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = `filter-item ${globalFilter === f.value ? 'active' : ''}`;
       btn.innerHTML = `
         <div class="filter-preview" style="background:${f.bg}"></div>

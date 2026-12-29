@@ -65,7 +65,9 @@ const App = (() => {
   function selectFrame(frame) {
     state.selectedFrame = frame;
     document.querySelectorAll('.frame-card').forEach(c => {
-      c.classList.toggle('selected', c.dataset.frameId === frame.id);
+      const isSelected = c.dataset.frameId === frame.id;
+      c.classList.toggle('selected', isSelected);
+      c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
     const btn = document.getElementById('frame-next-btn');
     if (btn) btn.removeAttribute('disabled');
@@ -134,7 +136,7 @@ const App = (() => {
       text:          url,
       width:         180,
       height:        180,
-      colorDark:     '#4B3FA0',
+      colorDark:     '#0B1026',
       colorLight:    '#FFFFFF',
       correctLevel:  QRCode.CorrectLevel.M,
     });
@@ -234,16 +236,18 @@ const App = (() => {
     
     grid.innerHTML = '';
     filtered.forEach(frame => {
-      const card = document.createElement('div');
+      const card = document.createElement('button');
+      card.type = 'button';
       card.className = 'frame-card';
       if (state.selectedFrame && state.selectedFrame.id === frame.id) {
          card.classList.add('selected');
       }
       card.dataset.frameId = frame.id;
+      card.setAttribute('aria-pressed', state.selectedFrame && state.selectedFrame.id === frame.id ? 'true' : 'false');
       card.innerHTML = `
         <div class="frame-thumb">
           <img src="${frame.url}" alt="${frame.label}" loading="lazy" decoding="async">
-          <div class="frame-check">✓</div>
+          <div class="frame-check" aria-hidden="true">✓</div>
         </div>
         <div class="frame-info">
           <div class="frame-name">${frame.label}</div>
@@ -411,6 +415,12 @@ const App = (() => {
   document.querySelector('.lightbox-close')?.addEventListener('click', closeLightbox);
   document.getElementById('lightbox-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'lightbox-modal') closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('lightbox-modal');
+      if (modal?.classList.contains('active')) closeLightbox();
+    }
   });
 
   // ── Email form ─────────────────────────────────────────────
